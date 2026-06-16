@@ -306,6 +306,7 @@ struct MachineClass {
     bool rom_file_has_mr;
     int minimum_page_bits;
     bool has_hotpluggable_cpus;
+    bool has_online_capable_cpus;
     bool ignore_memory_transaction_failures;
     int numa_mem_align_shift;
     const char * const *valid_cpu_types;
@@ -455,6 +456,27 @@ struct MachineState {
      */
     bool new_accel_vmfd_on_reset;
 };
+
+/*
+ * machine_get_possible_cpu: Gets 'CPUState' for the CPU with the given slot
+ * @slot: index into ms->possible_cpus->cpus[]
+ *
+ * Return the CPU object stored in possible CPU slot @slot. This is a
+ * slot-index lookup, not a lookup by CPUState::cpu_index. Callers must not
+ * assume that @slot and CPUState::cpu_index are generically equivalent for all
+ * machines.
+ *
+ * Returns: CPUState pointer, or NULL if @slot is empty.
+ */
+static inline CPUState* machine_get_possible_cpu(uint32_t slot)
+{
+    MachineState *ms = MACHINE(qdev_get_machine());
+    const CPUArchIdList *possible_cpus = ms->possible_cpus;
+
+    assert(possible_cpus && (slot < possible_cpus->len));
+
+    return possible_cpus->cpus[slot].cpu;
+}
 
 /*
  * The macros which follow are intended to facilitate the

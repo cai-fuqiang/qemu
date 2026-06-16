@@ -1043,6 +1043,8 @@ struct ArchCPU {
 
     /* KVM init features for this CPU */
     uint32_t kvm_init_features[7];
+    /* KVM finalized features for this CPU */
+    uint32_t kvm_finalized_features[7];
 
     /* KVM CPU state */
 
@@ -1151,6 +1153,10 @@ struct ArchCPU {
     QLIST_HEAD(, ARMCPRegMigTolerance) cpreg_mig_tolerances;
 
     int32_t node_id; /* NUMA node this CPU belongs to */
+    int32_t socket_id;
+    int32_t cluster_id;
+    int32_t core_id;
+    int32_t thread_id;
 
     /* Used to synchronize KVM and QEMU in-kernel device levels */
     uint8_t device_irq_level;
